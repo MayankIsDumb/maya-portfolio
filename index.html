@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Maya Da Goat — Minecraft Mod &amp; Plugin Developer</title>
+  <meta name="description" content="Maya Da Goat builds Minecraft mods and plugins for Fabric, Forge, NeoForge, Paper and Spigot." />
+  <meta name="theme-color" content="#141414" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Maya Da Goat — Minecraft Mod &amp; Plugin Developer" />
+  <meta property="og:description" content="Mods and plugins for Fabric, Forge, NeoForge, Paper and Spigot." />
+  <meta name="twitter:card" content="summary" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Press+Start+2P&family=VT323&display=swap"
+  />
+  <link rel="stylesheet" href="css/textures.css" />
+  <link rel="stylesheet" href="css/style.css" />
+
+  <noscript><style>#boot { display: none !important; }</style></noscript>
+</head>
+<body class="is-booting">
+  <a class="skip mono" href="#main">Skip to content</a>
+
+  <!-- Opening beat: a boot sequence, not a spinner. -->
+  <div id="boot" class="boot" role="status" aria-live="polite">
+    <div class="boot__panel">
+      <p class="boot__tag mono">portfolio / 2026</p>
+      <div id="boot-lines" class="boot__lines mono" aria-hidden="true"></div>
+      <div class="boot__bar"><span id="boot-fill"></span></div>
+      <div class="boot__row mono">
+        <span id="boot-stage">init</span>
+        <span id="boot-pct" class="boot__pct">000%</span>
+      </div>
+    </div>
+    <button id="boot-skip" class="boot__skip mono" type="button">skip intro</button>
+  </div>
+
+  <div id="cursor" class="cursor" aria-hidden="true">
+    <span class="cursor__ring"></span>
+  </div>
+
+  <header class="top">
+    <a class="top__brand" href="#top" aria-label="Maya Da Goat, back to top">
+      <span class="skinpart top__face" aria-hidden="true"></span><span id="brand-mark">MG</span><span class="top__dot">.</span>
+    </a>
+
+    <p class="top__status mono"><span class="status-dot" aria-hidden="true"></span><span id="status-text">open to work</span></p>
+
+    <nav class="top__nav mono" aria-label="Sections">
+      <a href="#work">work</a>
+      <a href="#about">about</a>
+      <a href="#contact">contact</a>
+    </nav>
+
+    <div class="top__tools">
+      <button id="motion-toggle" class="tool mono" type="button" aria-pressed="true">
+        motion <span id="motion-state">on</span>
+      </button>
+      <button id="sound-toggle" class="tool mono" type="button" aria-pressed="false">
+        sound <span id="sound-state">off</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="motion-note" class="note" hidden>
+    <p>Your system asks for reduced motion, so the intro is shortened.</p>
+    <button id="note-enable" type="button" class="note__btn mono">enable full motion</button>
+    <button id="note-close" type="button" class="note__close" aria-label="Dismiss">✕</button>
+  </div>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <canvas id="hero-grid" class="hero__grid" aria-hidden="true"></canvas>
+
+      <div class="hero__inner">
+        <p class="eyebrow mono" data-reveal>— <span id="hero-eyebrow">Minecraft mod &amp; plugin developer</span></p>
+
+        <h1 class="hero__title" id="hero-title">
+          <span class="line">I build engines</span>
+          <span class="line">that <em>look</em> like</span>
+          <span class="line">something.</span>
+        </h1>
+
+        <p class="splash" id="splash" aria-hidden="true"></p>
+
+        <div class="hero__foot">
+          <p class="hero__intro" data-reveal id="hero-intro"></p>
+
+          <div class="hero__meta" data-reveal>
+            <a class="cta" id="hero-cta" href="#contact" data-magnetic>
+              <span class="cta__label">Get in touch</span>
+              <span class="cta__arrow" aria-hidden="true">↗</span>
+            </a>
+            <dl class="facts mono">
+              <div><dt>Based</dt><dd id="fact-location">—</dd></div>
+              <div><dt>Status</dt><dd id="fact-status">—</dd></div>
+              <div><dt>Published</dt><dd id="fact-count">—</dd></div>
+              <div><dt>Local time</dt><dd id="clock">—</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <p class="hero__cue mono" aria-hidden="true">scroll <span>↓</span></p>
+
+      <!-- The actual skin, stood up like a character select screen. -->
+      <div class="hero__player" aria-hidden="true">
+        <svg class="doodle doodle--arrow" viewBox="0 0 80 60">
+          <path d="M4 4c20 3 38 16 48 36" />
+          <path d="M40 41l12 7 2-14" />
+        </svg>
+        <div class="doll">
+          <span class="skinpart doll__arm doll__arm--r"></span>
+          <span class="skinpart doll__leg doll__leg--r"></span>
+          <span class="skinpart doll__leg doll__leg--l"></span>
+          <span class="skinpart doll__body"></span>
+          <span class="skinpart doll__head"></span>
+          <span class="skinpart doll__hat"></span>
+          <span class="skinpart doll__arm doll__arm--l"></span>
+          <span class="doll__stand"></span>
+        </div>
+        <p class="hand">that's me, mayagoated</p>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track" id="ticker-track"></div>
+    </div>
+
+    <section class="stats" aria-labelledby="stats-heading">
+      <h2 id="stats-heading" class="visually-hidden">Downloads by the numbers</h2>
+      <div class="stats__grid">
+        <div class="stats__cell">
+          <span class="stats__num" id="stat-mods">—</span>
+          <span class="stats__label mono">mods published</span>
+        </div>
+        <div class="stats__cell">
+          <span class="stats__num" id="stat-total">—</span>
+          <span class="stats__label mono">total downloads</span>
+        </div>
+        <div class="stats__cell">
+          <span class="stats__num" id="stat-modrinth">—</span>
+          <span class="stats__label mono">on Modrinth</span>
+        </div>
+        <div class="stats__cell">
+          <span class="stats__num" id="stat-curseforge">—</span>
+          <span class="stats__label mono">on CurseForge</span>
+        </div>
+      </div>
+      <p class="stats__note mono" id="stats-note"></p>
+
+      <!-- Every bar should end in an XP bar. -->
+      <div class="xp" aria-hidden="true">
+        <span class="xp__fill"></span>
+        <span class="xp__level" id="xp-level">0</span>
+      </div>
+    </section>
+
+    <section id="work" class="section" aria-labelledby="work-heading">
+      <div class="section__head">
+        <p class="eyebrow mono">01 — selected work</p>
+        <h2 id="work-heading" class="h2">Mods I<br /><em>actually</em> shipped.</h2>
+        <p class="section__lede" id="work-lede">Selected work.</p>
+      </div>
+
+      <ul id="work-list" class="work"></ul>
+    </section>
+
+    <section id="about" class="section section--split" aria-labelledby="about-heading">
+      <div class="section__head">
+        <p class="eyebrow mono">02 — about</p>
+        <h2 id="about-heading" class="h2">Frame budget<br /><em>over</em> spectacle.</h2>
+      </div>
+      <div id="about-body" class="about"></div>
+    </section>
+
+    <section id="advancements" class="section" aria-labelledby="adv-heading">
+      <div class="section__head">
+        <p class="eyebrow mono">03 — track record</p>
+        <h2 id="adv-heading" class="h2">Advancements</h2>
+      </div>
+      <ul id="adv-list" class="adv"></ul>
+    </section>
+
+    <section id="contact" class="section section--contact" aria-labelledby="contact-heading">
+      <p class="eyebrow mono">04 — contact</p>
+      <h2 id="contact-heading" class="h2 contact__title">
+        Got something<br /><em>strange</em> to build?
+      </h2>
+      <a class="contact__mail" id="contact-mail" href="mailto:hello@example.com">hello@example.com</a>
+
+      <svg class="doodle doodle--heart" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 8v4h2v2h2v2h2v2h4v-2h2v-2h2v-2h2V8h-2V6h-4v2h-4V6H6v2z" />
+      </svg>
+      <svg class="doodle doodle--spark" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 1c1 8 3 10 11 11-8 1-10 3-11 11-1-8-3-10-11-11C9 11 11 9 12 1z" />
+      </svg>
+
+      <div id="contact-links" class="contact__links mono"></div>
+
+      <footer class="foot mono">
+        <p>© <span id="year">2026</span> <span id="foot-name">Maya Da Goat</span></p>
+        <p>No framework. No CDN. No fake commit graph.</p>
+        <p><a href="#top">back to top ↑</a></p>
+      </footer>
+    </section>
+  </main>
+
+  <dialog id="project-dialog" class="dialog" aria-labelledby="dialog-title">
+    <div class="dialog__inner">
+      <button id="dialog-close" class="dialog__close mono" type="button" aria-label="Close project">close ✕</button>
+
+      <div class="dialog__art" id="dialog-art" aria-hidden="true">
+        <span class="dialog__zip mono" id="dialog-zip">project.zip</span>
+      </div>
+
+      <div class="dialog__body">
+        <p class="eyebrow mono" id="dialog-meta">project</p>
+        <h2 class="dialog__title" id="dialog-title">Project</h2>
+        <p class="dialog__blurb" id="dialog-blurb"></p>
+        <p class="dialog__detail" id="dialog-detail"></p>
+        <ul class="tags mono" id="dialog-tags"></ul>
+        <div class="dialog__actions">
+          <div id="dialog-links" class="dialog__links"></div>
+          <p id="dialog-note" class="dialog__note mono"></p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <p class="visually-hidden" id="stats-live" aria-live="polite"></p>
+
+  <div id="hover-preview" class="preview" aria-hidden="true">
+    <div class="preview__art" id="preview-art">
+      <img id="preview-logo" class="preview__logo" alt="" width="96" height="96" loading="lazy" decoding="async" draggable="false" hidden />
+    </div>
+    <p class="preview__label mono" id="preview-label"></p>
+  </div>
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Maya Da Goat",
+      "alternateName": "mayagoated",
+      "jobTitle": "Minecraft mod and plugin developer",
+      "description": "Minecraft mod and plugin developer working in Fabric, Forge, NeoForge, Paper and Spigot.",
+      "sameAs": [
+        "https://github.com/MayankIsDumb",
+        "https://modrinth.com/organization/afkz-studios",
+        "https://www.curseforge.com/members/afkzstudios"
+      ]
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
