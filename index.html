@@ -116,14 +116,8 @@
           <path d="M40 41l12 7 2-14" />
         </svg>
         <div class="doll">
-          <span class="skinpart doll__arm doll__arm--r"></span>
-          <span class="skinpart doll__leg doll__leg--r"></span>
-          <span class="skinpart doll__leg doll__leg--l"></span>
-          <span class="skinpart doll__body"></span>
-          <span class="skinpart doll__head"></span>
-          <span class="skinpart doll__hat"></span>
-          <span class="skinpart doll__arm doll__arm--l"></span>
           <span class="doll__stand"></span>
+          <img class="doll__render" src="assets/character/pose-front.png" alt="" width="86" height="178" decoding="async" />
         </div>
         <p class="hand">that's me, mayagoated</p>
       </div>
@@ -177,7 +171,12 @@
         <p class="eyebrow mono">02 — about</p>
         <h2 id="about-heading" class="h2">Frame budget<br /><em>over</em> spectacle.</h2>
       </div>
-      <div id="about-body" class="about"></div>
+      <div id="about-body" class="about">
+        <figure class="about__figure">
+          <img src="assets/character/pose-sit.png" alt="" width="108" height="156" decoding="async" loading="lazy" />
+          <figcaption class="hand">relaxing, between builds</figcaption>
+        </figure>
+      </div>
     </section>
 
     <section id="advancements" class="section" aria-labelledby="adv-heading">
@@ -190,9 +189,12 @@
 
     <section id="contact" class="section section--contact" aria-labelledby="contact-heading">
       <p class="eyebrow mono">04 — contact</p>
-      <h2 id="contact-heading" class="h2 contact__title">
-        Got something<br /><em>strange</em> to build?
-      </h2>
+      <div class="contact__head">
+        <h2 id="contact-heading" class="h2 contact__title">
+          Got something<br /><em>strange</em> to build?
+        </h2>
+        <img class="contact__mascot" src="assets/character/pose-punch.png" alt="" width="98" height="180" decoding="async" loading="lazy" />
+      </div>
       <a class="contact__mail" id="contact-mail" href="mailto:hello@example.com">hello@example.com</a>
 
       <svg class="doodle doodle--heart" viewBox="0 0 24 24" aria-hidden="true">

@@ -148,84 +148,30 @@ img {
 .doll {
   --u: 6px;
   position: relative;
-  width: calc(var(--u) * 16);
-  height: calc(var(--u) * 32);
+  display: grid;
+  place-items: end center;
+  width: calc(var(--u) * 20);
+  height: auto;
 }
 
-.doll > span {
-  position: absolute;
+/* A rendered pose of the skin, cut from the character sheet. It is a mostly
+   black skin, so it sits on a soft light pool instead of the raw stone. */
+.doll__render {
+  position: relative;
+  z-index: 1;
   display: block;
-}
-
-.doll__head,
-.doll__hat {
-  left: calc(var(--u) * 4);
-  top: 0;
-  width: calc(var(--u) * 8);
-  height: calc(var(--u) * 8);
-  background-position: calc(var(--u) * -8) calc(var(--u) * -8);
-}
-
-/* The hat layer only shows where the skin actually has pixels. */
-.doll__hat {
-  background-position: calc(var(--u) * -40) calc(var(--u) * -8);
-  z-index: 4;
-}
-
-.doll__head {
-  z-index: 3;
-}
-
-.doll__body {
-  left: calc(var(--u) * 4);
-  top: calc(var(--u) * 8);
-  width: calc(var(--u) * 8);
-  height: calc(var(--u) * 12);
-  background-position: calc(var(--u) * -20) calc(var(--u) * -20);
-  z-index: 2;
-}
-
-.doll__arm {
-  top: calc(var(--u) * 8);
-  width: calc(var(--u) * 4);
-  height: calc(var(--u) * 12);
-  z-index: 1;
-}
-
-.doll__arm--r {
-  left: 0;
-  background-position: calc(var(--u) * -44) calc(var(--u) * -20);
-}
-
-.doll__arm--l {
-  left: calc(var(--u) * 12);
-  background-position: calc(var(--u) * -36) calc(var(--u) * -52);
-}
-
-.doll__leg {
-  top: calc(var(--u) * 20);
-  width: calc(var(--u) * 4);
-  height: calc(var(--u) * 12);
-  z-index: 1;
-}
-
-.doll__leg--r {
-  left: calc(var(--u) * 4);
-  background-position: calc(var(--u) * -4) calc(var(--u) * -20);
-}
-
-.doll__leg--l {
-  left: calc(var(--u) * 8);
-  background-position: calc(var(--u) * -20) calc(var(--u) * -52);
+  height: calc(var(--u) * 32);
+  width: auto;
+  filter: brightness(1.45) contrast(1.05) drop-shadow(3px 5px 0 rgba(0, 0, 0, 0.45));
 }
 
 /* A block to stand on, so the character is not floating in the void. */
 .doll__stand {
   position: absolute;
-  left: calc(var(--u) * -2);
-  bottom: calc(var(--u) * -7);
-  width: calc(var(--u) * 20);
-  height: calc(var(--u) * 7);
+  left: 0;
+  bottom: calc(var(--u) * -6);
+  width: 100%;
+  height: calc(var(--u) * 6);
   background-image: var(--tex-grass);
   background-size: calc(var(--u) * 2) calc(var(--u) * 2);
   image-rendering: pixelated;
@@ -275,13 +221,27 @@ img {
 .hero__player {
   position: absolute;
   right: var(--pad);
-  top: 28%;
+  top: 24%;
   z-index: 2;
   display: none;
   flex-direction: column;
   align-items: center;
   gap: 0.2rem;
   padding: 0.5rem 0 2.4rem;
+}
+
+/* A character-select light pool, so a dark skin still reads. */
+.hero__player::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 260px;
+  height: 300px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, rgba(124, 189, 75, 0.4) 0%, rgba(124, 189, 75, 0.12) 45%, transparent 70%);
+  pointer-events: none;
+  z-index: -1;
 }
 
 .hero__player .hand {
@@ -1352,6 +1312,24 @@ html.has-cursor button {
   }
 }
 
+.about__figure {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  justify-self: start;
+}
+
+.about__figure img {
+  width: 112px;
+  height: auto;
+  filter: brightness(1.35) drop-shadow(3px 4px 0 rgba(0, 0, 0, 0.35));
+}
+
+.about__figure .hand {
+  font-size: 1.25rem;
+  transform: rotate(-3deg);
+}
+
 .about__text {
   display: grid;
   gap: 0.9rem;
@@ -1436,6 +1414,26 @@ html.has-cursor button {
 
 .section--contact {
   padding-bottom: 2rem;
+}
+
+.contact__head {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+}
+
+.contact__mascot {
+  width: 92px;
+  height: auto;
+  margin-bottom: -0.4rem;
+  filter: brightness(1.35) drop-shadow(3px 4px 0 rgba(0, 0, 0, 0.35));
+}
+
+@media (max-width: 700px) {
+  .contact__mascot {
+    display: none;
+  }
 }
 
 .contact__title {
