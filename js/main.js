@@ -250,6 +250,29 @@ function countUp(el, target, duration = 1500) {
   }, duration + 400);
 }
 
+/* Eases a displayed figure to a new one. Used by the live refresh, where the
+   number is already on screen and should travel rather than jump. */
+function tweenNumber(el, to, run, duration = 900) {
+  const from = Number(el.textContent.replace(/[^\d]/g, "")) || 0;
+  if (!countOn || from === to) {
+    el.textContent = fmt(to);
+    return;
+  }
+  const start = performance.now();
+  const step = (now) => {
+    if (run !== countRun) return;
+    const p = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(Math.round(from + (to - from) * eased));
+    if (p < 1) requestAnimationFrame(step);
+    else el.textContent = fmt(to);
+  };
+  requestAnimationFrame(step);
+  setTimeout(() => {
+    if (run === countRun) el.textContent = fmt(to);
+  }, duration + 400);
+}
+
 function paintStats(animate) {
   const v = statsValues();
   [
@@ -312,10 +335,21 @@ bootDone.then(runCount);
  * nothing: the recorded numbers simply stand.
  * ------------------------------------------------------------------ */
 const liveIds = CONTENT.projects.flatMap((p) => p.listings.filter((l) => l.mid).map((l) => l.mid));
+const LIVE_EVERY = 60_000;
+let liveTimer = 0;
+let lastLiveAt = 0;
 
-if (liveIds.length) {
+function stampNote() {
+  const at = new Date(lastLiveAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  $("stats-note").textContent = `modrinth live · curseforge recorded ${CONTENT.statsAsOf} · checked ${at}`;
+}
+
+function refreshLive() {
+  if (!liveIds.length) return;
+  lastLiveAt = Date.now();
   const url = `https://api.modrinth.com/v2/projects?ids=${encodeURIComponent(JSON.stringify(liveIds))}`;
-  fetch(url)
+
+  fetch(url, { cache: "no-store" })
     .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
     .then((list) => {
       let changed = false;
@@ -332,14 +366,38 @@ if (liveIds.length) {
           meta.title = listingBreakdown(project);
         }
       });
+
+      stampNote();
       if (!changed) return;
-      // The count-up has already been spent; live figures land directly.
-      if (statsCounted) paintStats(false);
-      $("stats-note").textContent = `modrinth live · curseforge recorded ${CONTENT.statsAsOf}`;
+
+      // Once the band has counted, a refresh eases the numbers to their new
+      // values. Before that, the count-up simply lands on the fresh figures.
+      if (!statsCounted) return;
+      const v = statsValues();
+      const run = (countRun += 1);
+      tweenNumber($("stat-total"), v.total, run);
+      tweenNumber($("stat-modrinth"), v.modrinth, run);
+      tweenNumber($("stat-curseforge"), v.curseforge, run);
+      $("stats-live").textContent = `${v.mods} mods totalling ${fmt(v.total)} downloads.`;
     })
     .catch(() => {
       /* Offline or rate limited: recorded numbers stay, nothing breaks. */
     });
+}
+
+if (liveIds.length) {
+  refreshLive();
+
+  // Only poll while the page is actually on screen; background tabs do not
+  // need to spend requests on numbers nobody is reading.
+  liveTimer = setInterval(() => {
+    if (document.visibilityState === "visible") refreshLive();
+  }, LIVE_EVERY);
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    if (Date.now() - lastLiveAt > 20_000) refreshLive();
+  });
 }
 
 /* ------------------------------------------------------------------ *
