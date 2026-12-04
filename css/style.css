@@ -1540,10 +1540,20 @@ html.has-cursor button {
   position: relative;
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 0.7rem;
   min-height: 12rem;
   background-size: 200% 200%;
   box-shadow: inset 0 0 0 3px #3a3a3a, inset 0 0 0 6px rgba(255, 255, 255, 0.14);
   animation: drift 12s ease-in-out infinite alternate;
+}
+
+/* The project's own icon, framed by the art panel like an item in a slot. */
+.dialog__icon {
+  width: clamp(3.5rem, 11vw, 5.5rem);
+  height: clamp(3.5rem, 11vw, 5.5rem);
+  object-fit: contain;
+  filter: drop-shadow(0 5px 0 rgba(0, 0, 0, 0.35));
 }
 
 .dialog__zip {
@@ -1569,6 +1579,9 @@ html.has-cursor button {
 .dialog__body .eyebrow {
   color: var(--grass-deep);
   text-shadow: none;
+  /* Keeps the line clear of the close button, on one line where it fits. */
+  padding-right: 4.6rem;
+  font-size: 0.56rem;
 }
 
 .dialog__close {
@@ -1639,6 +1652,20 @@ html.has-cursor button {
   color: #6a6a6a;
   font-size: 0.44rem;
   text-shadow: none;
+}
+
+/* A modal lives in the top layer, above the fixed crosshair. While one is open
+   the custom cursor stands down and the real pointer comes back. Derived from
+   the DOM rather than a JS flag, so Escape and every other dismissal path is
+   covered without relying on the dialog's close event. */
+html:has(dialog[open]) .cursor {
+  display: none;
+}
+
+html:has(dialog[open]),
+html:has(dialog[open]) a,
+html:has(dialog[open]) button {
+  cursor: auto;
 }
 
 /* ---------- entrance ---------- */

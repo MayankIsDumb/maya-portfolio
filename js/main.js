@@ -454,6 +454,15 @@ function openProject(index) {
   $("dialog-zip").textContent = project.zip;
   $("dialog-art").style.backgroundImage = `linear-gradient(135deg, ${project.colours[0]}, ${project.colours[1]})`;
 
+  const dialogIcon = $("dialog-icon");
+  if (project.icon) {
+    dialogIcon.src = project.icon;
+    dialogIcon.hidden = false;
+  } else {
+    dialogIcon.hidden = true;
+    dialogIcon.removeAttribute("src");
+  }
+
   const tags = $("dialog-tags");
   tags.replaceChildren();
   project.tags.forEach((tag) => {
