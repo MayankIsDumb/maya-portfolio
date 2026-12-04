@@ -1,8 +1,9 @@
 // Real content for maya-portfolio.
 // Every project carries a `listings` array: a mod can be published on Modrinth,
 // CurseForge, or both, and the totals on the page are summed across all of them.
-// Counts were read from each listing on 2026-11-13. Entries with a `mid`
-// (Modrinth project id) are refreshed live in the browser on every load.
+// Entries carry the id each platform needs: `mid` for Modrinth, `cid` for
+// CurseForge. Both are refreshed live in the browser; the stored counts are
+// only a fallback for when a fetch fails.
 
 export const CONTENT = {
   name: "Maya Da Goat",
@@ -13,7 +14,7 @@ export const CONTENT = {
   // PENDING: still no city from you. "Remote" is a safe stand-in.
   location: "Remote",
   availability: "Open to work",
-  statsAsOf: "13 Nov 2026",
+  statsAsOf: "04 Dec 2026",
 
   hero: {
     eyebrow: "Minecraft mod & plugin developer",
@@ -40,7 +41,7 @@ export const CONTENT = {
       colours: ["#7ce038", "#12240d"],
       listings: [
         { platform: "Modrinth", downloads: 40812, url: "https://modrinth.com/mod/fullbright-plus", mid: "xf0fHoGZ" },
-        { platform: "CurseForge", downloads: 3968, url: "https://www.curseforge.com/minecraft/mc-mods/fullbright-plus" },
+        { platform: "CurseForge", downloads: 4751, cid: 1567838, url: "https://www.curseforge.com/minecraft/mc-mods/fullbright-plus" },
       ],
     },
     {
@@ -55,7 +56,7 @@ export const CONTENT = {
       colours: ["#58a6ff", "#101f36"],
       listings: [
         { platform: "Modrinth", downloads: 22323, url: "https://modrinth.com/mod/better-hitbox", mid: "cL7A0I0X" },
-        { platform: "CurseForge", downloads: 8630, url: "https://www.curseforge.com/minecraft/mc-mods/hitbox-enhanced" },
+        { platform: "CurseForge", downloads: 10360, cid: 1618778, url: "https://www.curseforge.com/minecraft/mc-mods/hitbox-enhanced" },
       ],
     },
     {
@@ -70,7 +71,7 @@ export const CONTENT = {
       colours: ["#d93870", "#3a0f22"],
       listings: [
         { platform: "Modrinth", downloads: 3288, url: "https://modrinth.com/mod/health-indicator-ygd0ng7s", mid: "yGD0NG7s" },
-        { platform: "CurseForge", downloads: 1718, url: "https://www.curseforge.com/minecraft/mc-mods/health-indicator-plus" },
+        { platform: "CurseForge", downloads: 2185, cid: 1607266, url: "https://www.curseforge.com/minecraft/mc-mods/health-indicator-plus" },
       ],
     },
     {
@@ -84,7 +85,7 @@ export const CONTENT = {
       icon: "https://media.forgecdn.net/avatars/thumbnails/2030/9/256/256/639242647557921822.png",
       colours: ["#f5b82e", "#3d2a05"],
       listings: [
-        { platform: "CurseForge", downloads: 3514, url: "https://www.curseforge.com/minecraft/mc-mods/shield-indicator" },
+        { platform: "CurseForge", downloads: 4882, cid: 1683966, url: "https://www.curseforge.com/minecraft/mc-mods/shield-indicator" },
       ],
     },
     {
@@ -98,7 +99,7 @@ export const CONTENT = {
       icon: "https://media.forgecdn.net/avatars/thumbnails/1956/733/256/256/639211733535210545.png",
       colours: ["#9df06a", "#17300f"],
       listings: [
-        { platform: "CurseForge", downloads: 2062, url: "https://www.curseforge.com/minecraft/mc-mods/client-kits" },
+        { platform: "CurseForge", downloads: 2635, cid: 1634566, url: "https://www.curseforge.com/minecraft/mc-mods/client-kits" },
       ],
     },
     {
@@ -112,7 +113,7 @@ export const CONTENT = {
       icon: "https://media.forgecdn.net/avatars/thumbnails/1950/28/256/256/639208991035516042.png",
       colours: ["#7ce038", "#1b1206"],
       listings: [
-        { platform: "CurseForge", downloads: 1265, url: "https://www.curseforge.com/minecraft/mc-mods/fake-fps-plus" },
+        { platform: "CurseForge", downloads: 1672, cid: 1630038, url: "https://www.curseforge.com/minecraft/mc-mods/fake-fps-plus" },
       ],
     },
     {
@@ -126,7 +127,7 @@ export const CONTENT = {
       icon: "https://media.forgecdn.net/avatars/thumbnails/2050/326/256/256/639251420297642302.png",
       colours: ["#58a6ff", "#0d1a2b"],
       listings: [
-        { platform: "CurseForge", downloads: 1028, url: "https://www.curseforge.com/minecraft/mc-mods/zooom" },
+        { platform: "CurseForge", downloads: 1421, cid: 1698087, url: "https://www.curseforge.com/minecraft/mc-mods/zooom" },
       ],
     },
     {
@@ -140,7 +141,7 @@ export const CONTENT = {
       icon: "https://media.forgecdn.net/avatars/thumbnails/1954/333/256/256/639210762475591290.png",
       colours: ["#f5b82e", "#2b1d08"],
       listings: [
-        { platform: "CurseForge", downloads: 922, url: "https://www.curseforge.com/minecraft/mc-mods/sit-plus" },
+        { platform: "CurseForge", downloads: 1342, cid: 1632884, url: "https://www.curseforge.com/minecraft/mc-mods/sit-plus" },
       ],
     },
     {
@@ -154,7 +155,7 @@ export const CONTENT = {
       icon: "https://media.forgecdn.net/avatars/thumbnails/2030/335/256/256/639242802968207858.png",
       colours: ["#ff5c93", "#2c0a16"],
       listings: [
-        { platform: "CurseForge", downloads: 579, url: "https://www.curseforge.com/minecraft/mc-mods/hit-color" },
+        { platform: "CurseForge", downloads: 1074, cid: 1683957, url: "https://www.curseforge.com/minecraft/mc-mods/hit-color" },
       ],
     },
     {
@@ -168,7 +169,7 @@ export const CONTENT = {
       icon: "https://media.forgecdn.net/avatars/thumbnails/2154/653/256/256/639287556272648152.png",
       colours: ["#a8ff52", "#152a0d"],
       listings: [
-        { platform: "CurseForge", downloads: 436, url: "https://www.curseforge.com/minecraft/mc-mods/keyboard-mouse-overlay" },
+        { platform: "CurseForge", downloads: 1199, cid: 1770079, url: "https://www.curseforge.com/minecraft/mc-mods/keyboard-mouse-overlay" },
       ],
     },
     {
@@ -182,7 +183,7 @@ export const CONTENT = {
       icon: "https://media.forgecdn.net/avatars/thumbnails/2192/630/256/256/639299093652658061.png",
       colours: ["#c9ff74", "#1d2c08"],
       listings: [
-        { platform: "CurseForge", downloads: 181, url: "https://www.curseforge.com/minecraft/mc-mods/armor-hud-hotbar-style" },
+        { platform: "CurseForge", downloads: 2556, cid: 1796152, url: "https://www.curseforge.com/minecraft/mc-mods/armor-hud-hotbar-style" },
       ],
     },
     {
@@ -196,7 +197,7 @@ export const CONTENT = {
       icon: "https://media.forgecdn.net/avatars/thumbnails/2154/791/256/256/639287636033414564.jpg",
       colours: ["#7ce038", "#101a0a"],
       listings: [
-        { platform: "CurseForge", downloads: 95, url: "https://www.curseforge.com/minecraft/mc-mods/ping-display-2" },
+        { platform: "CurseForge", downloads: 167, cid: 1770167, url: "https://www.curseforge.com/minecraft/mc-mods/ping-display-2" },
       ],
     },
     {
@@ -210,7 +211,7 @@ export const CONTENT = {
       icon: "https://media.forgecdn.net/avatars/thumbnails/2199/385/256/256/639300968660128228.jpg",
       colours: ["#a78bfa", "#1a1230"],
       listings: [
-        { platform: "CurseForge", downloads: 47, url: "https://www.curseforge.com/minecraft/mc-mods/multi-keybinds" },
+        { platform: "CurseForge", downloads: 470, cid: 1800731, url: "https://www.curseforge.com/minecraft/mc-mods/multi-keybinds" },
       ],
     },
     {
@@ -224,7 +225,7 @@ export const CONTENT = {
       icon: "https://media.forgecdn.net/avatars/thumbnails/2195/809/256/256/639299973280577164.jpg",
       colours: ["#58a6ff", "#101f36"],
       listings: [
-        { platform: "CurseForge", downloads: 10, url: "https://www.curseforge.com/minecraft/mc-mods/ingame-skin-changer" },
+        { platform: "CurseForge", downloads: 182, cid: 1798274, url: "https://www.curseforge.com/minecraft/mc-mods/ingame-skin-changer" },
       ],
     },
   ],

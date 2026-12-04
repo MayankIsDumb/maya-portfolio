@@ -329,63 +329,115 @@ bootDone.then(runCount);
 
 /* ------------------------------------------------------------------ *
  * Live download counts
- * Modrinth's project endpoint needs no key, so those rows stay current.
- * CurseForge has no keyless API, so its figures remain the recorded ones —
- * the note under the band says which is which. A failed fetch changes
- * nothing: the recorded numbers simply stand.
+ * Both platforms are read straight from the browser and neither needs a key:
+ * Modrinth's own project endpoint, and CFWidget's public mirror of the
+ * CurseForge totals. A failed fetch changes nothing — the recorded figure
+ * stands — and the note under the band says which side is actually live.
  * ------------------------------------------------------------------ */
 const liveIds = CONTENT.projects.flatMap((p) => p.listings.filter((l) => l.mid).map((l) => l.mid));
+const curseJobs = CONTENT.projects.flatMap((project) =>
+  project.listings
+    .filter((l) => l.platform === "CurseForge")
+    .map((listing) => ({
+      project,
+      listing,
+      // CurseForge's own slug lookup misses newly published projects, but the
+      // numeric id always resolves.
+      path: listing.cid ? String(listing.cid) : `minecraft/mc-mods/${listing.url.split("/").filter(Boolean).pop()}`,
+    }))
+);
+const CF_API = "https://api.cfwidget.com/";
 const LIVE_EVERY = 60_000;
+const CURSE_EVERY = 300_000;
+const live = { modrinth: false, curse: false };
 let liveTimer = 0;
 let lastLiveAt = 0;
+let lastCurseAt = 0;
 
 function stampNote() {
-  const at = new Date(lastLiveAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  $("stats-note").textContent = `modrinth live · curseforge recorded ${CONTENT.statsAsOf} · checked ${at}`;
+  const at = new Date(lastLiveAt || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const curse = live.curse ? "curseforge live" : `curseforge recorded ${CONTENT.statsAsOf}`;
+  $("stats-note").textContent = `modrinth ${live.modrinth ? "live" : "recorded"} · ${curse} · checked ${at}`;
 }
 
-function refreshLive() {
-  if (!liveIds.length) return;
-  lastLiveAt = Date.now();
+/* Repaints the row meta and eases the band to the new totals, once the
+   count-up has already run. Before that the count lands on fresh figures. */
+function applyCounts(changed) {
+  changed.forEach((project) => {
+    const meta = metaRefs.get(project);
+    if (!meta) return;
+    meta.textContent = compact(projectDownloads(project));
+    meta.title = listingBreakdown(project);
+  });
+  if (!changed.length || !statsCounted) return;
+  const v = statsValues();
+  const run = (countRun += 1);
+  tweenNumber($("stat-total"), v.total, run);
+  tweenNumber($("stat-modrinth"), v.modrinth, run);
+  tweenNumber($("stat-curseforge"), v.curseforge, run);
+  $("stats-live").textContent = `${v.mods} mods totalling ${fmt(v.total)} downloads.`;
+}
+
+function refreshModrinth() {
+  if (!liveIds.length) return Promise.resolve();
   const url = `https://api.modrinth.com/v2/projects?ids=${encodeURIComponent(JSON.stringify(liveIds))}`;
 
-  fetch(url, { cache: "no-store" })
+  return fetch(url, { cache: "no-store" })
     .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
     .then((list) => {
-      let changed = false;
+      const changed = new Set();
       list.forEach((entry) => {
         const project = CONTENT.projects.find((p) => p.listings.some((l) => l.mid === entry.id));
         if (!project) return;
         const listing = project.listings.find((l) => l.mid === entry.id);
         if (listing.downloads === entry.downloads) return;
         listing.downloads = entry.downloads;
-        changed = true;
-        const meta = metaRefs.get(project);
-        if (meta) {
-          meta.textContent = compact(projectDownloads(project));
-          meta.title = listingBreakdown(project);
-        }
+        changed.add(project);
       });
-
+      live.modrinth = true;
+      lastLiveAt = Date.now();
       stampNote();
-      if (!changed) return;
-
-      // Once the band has counted, a refresh eases the numbers to their new
-      // values. Before that, the count-up simply lands on the fresh figures.
-      if (!statsCounted) return;
-      const v = statsValues();
-      const run = (countRun += 1);
-      tweenNumber($("stat-total"), v.total, run);
-      tweenNumber($("stat-modrinth"), v.modrinth, run);
-      tweenNumber($("stat-curseforge"), v.curseforge, run);
-      $("stats-live").textContent = `${v.mods} mods totalling ${fmt(v.total)} downloads.`;
+      applyCounts([...changed]);
     })
     .catch(() => {
       /* Offline or rate limited: recorded numbers stay, nothing breaks. */
     });
 }
 
-if (liveIds.length) {
+function refreshCurse() {
+  if (!curseJobs.length) return Promise.resolve();
+  lastCurseAt = Date.now();
+
+  return Promise.allSettled(
+    curseJobs.map((job) =>
+      fetch(CF_API + job.path, { cache: "no-store" }).then((res) => (res.ok ? res.json() : null))
+    )
+  ).then((results) => {
+    const changed = new Set();
+    let answered = 0;
+    results.forEach((result, i) => {
+      const data = result.status === "fulfilled" ? result.value : null;
+      if (!data || !data.downloads || typeof data.downloads.total !== "number") return;
+      answered += 1;
+      const { project, listing } = curseJobs[i];
+      if (listing.downloads === data.downloads.total) return;
+      listing.downloads = data.downloads.total;
+      changed.add(project);
+    });
+    if (!answered) return;
+    live.curse = true;
+    lastLiveAt = Date.now();
+    stampNote();
+    applyCounts([...changed]);
+  });
+}
+
+function refreshLive() {
+  refreshModrinth();
+  if (Date.now() - lastCurseAt > CURSE_EVERY) refreshCurse();
+}
+
+if (liveIds.length || curseJobs.length) {
   refreshLive();
 
   // Only poll while the page is actually on screen; background tabs do not
