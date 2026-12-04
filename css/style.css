@@ -162,7 +162,7 @@ img {
   display: block;
   height: calc(var(--u) * 32);
   width: auto;
-  filter: brightness(1.45) contrast(1.05) drop-shadow(3px 5px 0 rgba(0, 0, 0, 0.45));
+  filter: brightness(1.16) contrast(1.03) drop-shadow(3px 5px 0 rgba(0, 0, 0, 0.45));
 }
 
 /* A block to stand on, so the character is not floating in the void. */
@@ -1313,19 +1313,38 @@ html.has-cursor button {
 }
 
 .about__figure {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 0.2rem;
   justify-self: start;
 }
 
+/* Same light pool as the hero, so a dark skin keeps its edges. */
+.about__figure::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 230px;
+  height: 230px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, rgba(124, 189, 75, 0.24) 0%, rgba(124, 189, 75, 0.07) 45%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
 .about__figure img {
-  width: 112px;
+  position: relative;
+  z-index: 1;
+  width: 148px;
   height: auto;
-  filter: brightness(1.35) drop-shadow(3px 4px 0 rgba(0, 0, 0, 0.35));
+  filter: brightness(1.18) drop-shadow(3px 4px 0 rgba(0, 0, 0, 0.4));
 }
 
 .about__figure .hand {
+  position: relative;
+  z-index: 1;
   font-size: 1.25rem;
   transform: rotate(-3deg);
 }
@@ -1427,7 +1446,7 @@ html.has-cursor button {
   width: 92px;
   height: auto;
   margin-bottom: -0.4rem;
-  filter: brightness(1.35) drop-shadow(3px 4px 0 rgba(0, 0, 0, 0.35));
+  filter: brightness(1.18) drop-shadow(3px 4px 0 rgba(0, 0, 0, 0.35));
 }
 
 @media (max-width: 700px) {
