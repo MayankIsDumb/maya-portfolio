@@ -59,12 +59,96 @@ $("note-close").addEventListener("click", () => {
   $("motion-note").hidden = true;
 });
 
-// No audio ships with the page; the switch records the intent and says so.
-let soundOn = false;
-$("sound-toggle").addEventListener("click", () => {
-  soundOn = !soundOn;
+/* ------------------------------------------------------------------ *
+ * Sound
+ * Every blip is synthesised with WebAudio, so the page still ships no audio
+ * files. Browsers will not start an audio context before the visitor has
+ * done something, so it is created on the first gesture; from then on the
+ * clicks, hovers and dialogs all speak. Sound is on by default, and an
+ * explicit choice sticks.
+ * ------------------------------------------------------------------ */
+const storedSound = localStorage.getItem("mg-sound");
+let soundOn = storedSound === null ? true : storedSound === "on";
+let audioCtx = null;
+
+function unlockAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+// One short envelope on an oscillator: the whole soundtrack of the page.
+function tone({ freq = 440, to = freq, dur = 0.07, type = "square", gain = 0.03, delay = 0 }) {
+  if (!soundOn) return;
+  const ac = unlockAudio();
+  if (!ac) return;
+  const t0 = ac.currentTime + delay;
+  const osc = ac.createOscillator();
+  const amp = ac.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t0);
+  if (to !== freq) osc.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+  amp.gain.setValueAtTime(0.0001, t0);
+  amp.gain.exponentialRampToValueAtTime(gain, t0 + 0.01);
+  amp.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(amp).connect(ac.destination);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.03);
+}
+
+const sfx = {
+  hover: () => tone({ freq: 620, to: 700, dur: 0.04, type: "triangle", gain: 0.014 }),
+  click: () => tone({ freq: 340, to: 220, dur: 0.07, gain: 0.03 }),
+  open: () => {
+    tone({ freq: 392, dur: 0.09, gain: 0.026 });
+    tone({ freq: 588, dur: 0.13, gain: 0.026, delay: 0.07 });
+  },
+  close: () => tone({ freq: 420, to: 240, dur: 0.1, gain: 0.024 }),
+  toggle: () => tone({ freq: 520, to: 780, dur: 0.08, type: "triangle", gain: 0.026 }),
+};
+
+function applySound() {
   $("sound-toggle").setAttribute("aria-pressed", String(soundOn));
   $("sound-state").textContent = soundOn ? "on" : "off";
+}
+applySound();
+
+$("sound-toggle").addEventListener("click", () => {
+  soundOn = !soundOn;
+  localStorage.setItem("mg-sound", soundOn ? "on" : "off");
+  applySound();
+  if (soundOn) sfx.toggle();
+});
+
+// The first gesture is what lets audio start at all.
+["pointerdown", "keydown"].forEach((evt) =>
+  window.addEventListener(evt, () => unlockAudio(), { once: true, passive: true })
+);
+
+// One delegated pair covers every link, button and work row on the page.
+const interactive = (el) => (el && el.closest ? el.closest("a, button, .work__row") : null);
+let hovered = null;
+
+document.addEventListener("pointerover", (event) => {
+  const target = interactive(event.target);
+  if (!target || target === hovered) return;
+  hovered = target;
+  if (target.tagName !== "BUTTON" || target.id !== "sound-toggle") sfx.hover();
+});
+
+document.addEventListener("pointerout", (event) => {
+  const target = interactive(event.target);
+  if (target && target === hovered && !target.contains(event.relatedTarget)) hovered = null;
+});
+
+document.addEventListener("click", (event) => {
+  const target = interactive(event.target);
+  if (!target || target.id === "sound-toggle") return;
+  sfx.click();
 });
 
 /* ------------------------------------------------------------------ *
@@ -539,6 +623,7 @@ function openProject(index) {
 
   hidePreview();
   dialog.showModal();
+  sfx.open();
 }
 
 CONTENT.projects.forEach((project, index) => {
@@ -610,6 +695,13 @@ $("dialog-close").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
 });
+
+// The close button, a backdrop click and Escape all end the same way. Watching
+// the open attribute catches every one of them, including the paths that fire
+// no close event.
+new MutationObserver(() => {
+  if (!dialog.open) sfx.close();
+}).observe(dialog, { attributes: true, attributeFilter: ["open"] });
 
 /* ------------------------------------------------------------------ *
  * About
