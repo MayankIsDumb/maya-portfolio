@@ -1,3 +1,4 @@
+import {leaders,discover,routes,inventory,showBuilds,setupGallery} from "./library.js";
 import { CONTENT } from "./content.js";
 
 /* ------------------------------------------------------------------ *
@@ -101,15 +102,32 @@ function statsValues() {
   };
 }
 
+let counting=false, counted=false;
 function paintStats() {
-  const v = statsValues();
-  for (const [key, value] of Object.entries(v)) {
-    $("stat-" + key).textContent = fmt(value);
-  }
-  $("stats-live").textContent = `${v.mods} mods totalling ${fmt(v.total)} downloads.`;
+ const v=statsValues();
+ if(!counting)for(const [key,value] of Object.entries(v))$("stat-"+key).textContent=fmt(value);
+ $("stats-live").textContent=`${v.mods} mods totalling ${fmt(v.total)} downloads.`;
+ leaders(openProject,projectDownloads);
 }
 paintStats();
+const statsObserver=new IntersectionObserver(entries=>{
+ if(!entries[0].isIntersecting||counted)return;
+ statsObserver.disconnect();
+ counted=true;
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){paintStats();return;}
+ counting=true;
+ const start=performance.now();
+ function step(t){
+   const progress=Math.min(1,Math.max(0,(t-start)/1150));
+   for(const [key,n] of Object.entries(statsValues()))$("stat-"+key).textContent=fmt(Math.round(n*(1-(1-progress)**3)));
+   if(progress<1)requestAnimationFrame(step);
+   else counting=false;
+ }
+ requestAnimationFrame(step);
+});
+statsObserver.observe(document.querySelector('.stats'));
 $("stats-note").textContent = "Recorded " + CONTENT.statsAsOf;
+discover();
 
 const liveIds = CONTENT.projects.flatMap((p) => p.listings.filter((l) => l.mid).map((l) => l.mid));
 const curseJobs = CONTENT.projects.flatMap((project) =>
@@ -230,7 +248,7 @@ if (liveIds.length || curseJobs.length) {
 const workList = $("work-list");
 const dialog = $("project-dialog");
 
-function openProject(index) {
+function openProject(index, origin, push=true) {
   const project = CONTENT.projects[index];
   if (!project) return;
 
@@ -241,9 +259,8 @@ function openProject(index) {
   $("dialog-blurb").textContent = project.blurb;
   $("dialog-detail").textContent = project.detail;
   $("dialog-zip").textContent = project.zip;
-  const backdrop = project.screenshot || CONTENT.landscape;
-  $("dialog-art").style.setProperty("--screenshot", `url("${backdrop}")`);
-
+  setupGallery(project);
+  showBuilds(project);
   const dialogIcon = $("dialog-icon");
   if (project.icon) {
     dialogIcon.src = project.icon;
@@ -276,9 +293,13 @@ function openProject(index) {
     );
     links.appendChild(a);
   });
-  $("dialog-note").textContent = "opens in new tab";
-
-  const card = workList.children[index].getBoundingClientRect();
+  if(push){
+   const url=new URL(location.href);
+   url.searchParams.set('mod',project.slug);
+   url.hash='';
+   history.pushState({mod:project.slug},'',url);
+  }
+  const card = (origin||workList.children[index]).getBoundingClientRect();
   dialog.style.setProperty("--from-x", (card.left + card.width / 2 - innerWidth / 2) * 0.18 + "px");
   dialog.style.setProperty("--from-y", (card.top + card.height / 2 - innerHeight / 2) * 0.18 + "px");
   dialog.showModal();
@@ -335,24 +356,26 @@ CONTENT.projects.forEach((project, index) => {
   btn.append(icon, title, tags, description, year);
   li.appendChild(btn);
   workList.appendChild(li);
-  btn.addEventListener("click", () => openProject(index));
+  btn.addEventListener("click", () => openProject(index,btn));
 });
 
 let loader = "All";
 function filterProjects() {
+  const selected=$("version").value;
   const query = $("search").value.trim().toLowerCase();
   let count = 0;
   CONTENT.projects.forEach((project, i) => {
     const matches =
-      (loader === "All" || project.tags.includes(loader)) &&
+      Object.entries(project.builds).some(([name,list])=>(loader==="All"||name===loader)&&(!selected||list.includes(selected))) &&
       [project.title, project.blurb, ...project.tags].join(" ").toLowerCase().includes(query);
     workList.children[i].hidden = !matches;
     if (matches) count++;
   });
   $("results").textContent = count
     ? `${count} of ${CONTENT.projects.length} mods`
-    : "No matches. Try another name or loader.";
+    : "No matches. Try another name, loader or version.";
 }
+$("version").addEventListener("change",filterProjects);
 $("search").addEventListener("input", filterProjects);
 const filters = document.querySelectorAll(".filters button");
 filters.forEach((button) =>
@@ -363,6 +386,7 @@ filters.forEach((button) =>
   }),
 );
 filterProjects();
+routes(openProject);
 
 $("dialog-close").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", (event) => {
@@ -437,7 +461,7 @@ if ("IntersectionObserver" in window) {
     ([entry]) => {
       if (entry.intersectionRatio < 0.5) return;
       observer.disconnect();
-      if (launch.paused && !launch.played.length) {
+      if (launch.paused && !launch.played.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         launch.play().catch(() => {
           // Player controls remain available if autoplay is blocked.
         });
@@ -457,22 +481,9 @@ CONTENT.about.paragraphs.forEach((text) => {
   aboutText.appendChild(p);
 });
 
-const skills = document.createElement("dl");
-skills.className = "skills";
-CONTENT.about.skills.forEach((group) => {
-  const row = document.createElement("div");
-  row.className = "skills__group";
-
-  const dt = document.createElement("dt");
-  dt.textContent = group.group;
-
-  const dd = document.createElement("dd");
-  dd.textContent = group.items.join(" · ");
-
-  row.append(dt, dd);
-  skills.appendChild(row);
-});
-
+const skills=document.createElement('div');
+skills.className='skills';
+inventory(skills);
 aboutBody.append(aboutText, skills);
 
 const contactLinks = $("contact-links");
@@ -486,3 +497,20 @@ Object.values(CONTENT.links).forEach((link) => {
   a.setAttribute("aria-label", `${link.label} (opens in new tab)`);
   contactLinks.appendChild(a);
 });
+
+let idle;
+function wakeControls(){
+ player.classList.remove('cinematic');
+ clearTimeout(idle);
+ if(!launch.paused)idle=setTimeout(()=>player.classList.add('cinematic'),1550);
+}
+for(const type of ['play','pause','ended','seeked'])launch.addEventListener(type,wakeControls);
+for(const type of ['pointermove','pointerdown','focusin','keydown'])player.addEventListener(type,wakeControls);
+
+const chart=$('chart');
+function chartUnavailable(){
+ chart.hidden=true;
+ $('activity-caption').textContent='The public chart is unavailable. View activity on GitHub ↗';
+}
+chart.addEventListener('error',chartUnavailable);
+if(chart.complete&&!chart.naturalWidth)chartUnavailable();

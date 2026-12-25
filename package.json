@@ -1,0 +1,14 @@
+{
+  "name": "maya-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "refresh:catalog": "node scripts/catalog.mjs",
+    "build:cards": "node scripts/cards.mjs",
+    "test": "node scripts/test.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

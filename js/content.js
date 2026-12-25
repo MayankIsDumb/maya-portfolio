@@ -32,7 +32,7 @@ export const CONTENT = {
       zip: "fullbright-plus.jar",
       blurb: "Fullbright and no-fog with in-game keybinds, shipping for three loaders at once.",
       detail:
-        "Removes darkness and distance fog on the client — G toggles fullbright, H clears fog, J opens the config menu. One codebase covers Minecraft 1.21 through 26.3 across Fabric, Forge and NeoForge. MIT licensed.",
+        "Removes darkness and distance fog on the client — G toggles fullbright, H clears fog, J opens the config menu. One codebase covers Fabric, Forge and NeoForge. MIT licensed.",
       tags: ["Fabric", "Forge", "NeoForge"],
       icon: "https://cdn.modrinth.com/data/xf0fHoGZ/4046db10830df54bc7c92f8ee779d20d87197c2f.png",
       screenshot: "https://cdn.modrinth.com/data/xf0fHoGZ/images/d479afa32226ce33a77152058f8246a7c3d54d90.png",
@@ -47,7 +47,7 @@ export const CONTENT = {
       zip: "better-hitbox.jar",
       blurb: "Colour-coded hitboxes for combat practice, replacing the vanilla F3+B view.",
       detail:
-        "Custom colours for both regular and crosshair-targeted entities, per-entity targeting, adjustable opacity and line width, and a config GUI via ModMenu. Supports 1.21.6 through 26.3 on Fabric, Forge and NeoForge. Listed on CurseForge as Hitbox-Enhanced.",
+        "Custom colours for both regular and crosshair-targeted entities, per-entity targeting, adjustable opacity and line width, and a config GUI via ModMenu. Listed on CurseForge as Hitbox-Enhanced.",
       tags: ["Fabric", "Forge", "NeoForge"],
       icon: "https://cdn.modrinth.com/data/cL7A0I0X/73832c4c6d8dc1e2907890de755f052d437f4ce3.jpeg",
       screenshot: "https://cdn.modrinth.com/data/cL7A0I0X/images/a135ac71fbc8dd703c6c28a3f3a67a90b9686b7e.png",
@@ -62,7 +62,7 @@ export const CONTENT = {
       zip: "health-indicator.jar",
       blurb: "Health, armour and absorption above every entity's head.",
       detail:
-        "Pixel-art hearts or plain numbers, armour icons, percentage mode, per-entity filtering and offset controls — all from a config screen opened with I. Supports 1.21.1 through 26.3 on three loaders.",
+        "Pixel-art hearts or plain numbers, armour icons, percentage mode, per-entity filtering and offset controls — all from a config screen opened with I. Available for three loaders.",
       tags: ["Fabric", "Forge", "NeoForge"],
       icon: "https://cdn.modrinth.com/data/yGD0NG7s/4ab6bbb55f27c72293f47f6e070150449f4fab43.jpeg",
       screenshot: "https://cdn.modrinth.com/data/yGD0NG7s/images/07c26e19d3b7fcf713bb344f5c3c3b8d4728a0be.png",
@@ -143,7 +143,7 @@ export const CONTENT = {
       zip: "hit-colour.jar",
       blurb: "Replaces the red damage flash with a colour and opacity you pick.",
       detail:
-        "Swaps the vanilla entity hit-flash for a configurable tint, client-side on Fabric. Works from 1.21.11 through 26.2.",
+        "Swaps the vanilla entity hit-flash for a configurable tint, with client-side controls.",
       tags: ["Fabric", "Client-side"],
       icon: "https://media.forgecdn.net/avatars/thumbnails/2030/335/256/256/639242802968207858.png",
       screenshot: "https://media.forgecdn.net/attachments/1925/390/284951-png.png",
@@ -157,7 +157,7 @@ export const CONTENT = {
       zip: "keyboard-mouse-overlay.jar",
       blurb: "A keystrokes display for your own screen, built for everyday play.",
       detail:
-        "Shows the keys and mouse buttons you are pressing without touching gameplay, world rendering or networking. Fabric, MIT licensed, 1.21.11 through 26.3.",
+        "Shows the keys and mouse buttons you are pressing without touching gameplay, world rendering or networking. MIT licensed.",
       tags: ["Fabric", "HUD"],
       icon: "https://media.forgecdn.net/avatars/thumbnails/2154/653/256/256/639287556272648152.png",
       screenshot: "https://media.forgecdn.net/attachments/2114/693/292612-jpg.jpg",
