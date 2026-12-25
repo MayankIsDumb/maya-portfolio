@@ -11,6 +11,20 @@ export const CONTENT = {
 
   projects: [
     {
+      title: "Saturation Enhanced",
+      year: "2026",
+      zip: "saturation-1.0.0+26.3.jar",
+      blurb: "See your saturation and preview how much hunger and health each food restores before you eat.",
+      detail:
+        "Hold a food item to see its effects on your HUD. Open the debug screen for a closer look at your hunger and saturation. Available for Minecraft 1.21.11 and 26.1 through 26.3.",
+      tags: ["Fabric", "HUD"],
+      icon: "https://media.forgecdn.net/avatars/thumbnails/2298/467/256/256/639327777173548164.png",
+      colours: ["#ffa844", "#461421"],
+      listings: [
+        { platform: "CurseForge", downloads: 129, cid: 1872790, url: "https://www.curseforge.com/minecraft/mc-mods/saturation-enhanced" },
+      ],
+    },
+    {
       title: "Full Bright +",
       year: "2026",
       zip: "fullbright-plus.jar",
