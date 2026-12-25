@@ -449,15 +449,30 @@ body:has(dialog[open]) {
   border-radius: 6px;
 }
 .dialog__art {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  padding: 24px 0 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  min-height: clamp(180px, 44vw, 254px);
+  padding: 16px;
+  background:
+    linear-gradient(transparent 53%, rgb(4 9 23 / 75%)),
+    var(--screenshot) center / cover no-repeat,
+    url(../assets/valley.png) center / cover no-repeat;
+}
+.dialog__icon {
+  width: clamp(54px, 12vw, 78px);
+  height: auto;
+  border: 2px solid #ffffff52;
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 3px 10px #0008;
 }
 .dialog__zip {
-  font: 13px monospace;
-  background: #090e1fde;
-  padding: 3px 8px;
+  font: clamp(11px, 2.7vw, 13px) monospace;
+  overflow-wrap: anywhere;
+  background: #090e1fe6;
+  padding: 6px 9px;
+  border-radius: 4px;
 }
 .dialog__body {
   padding: 24px;

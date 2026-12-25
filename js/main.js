@@ -241,8 +241,8 @@ function openProject(index) {
   $("dialog-blurb").textContent = project.blurb;
   $("dialog-detail").textContent = project.detail;
   $("dialog-zip").textContent = project.zip;
-  $("dialog-art").style.backgroundImage =
-    `linear-gradient(135deg, ${project.colours[0]}, ${project.colours[1]})`;
+  const backdrop = project.screenshot || CONTENT.landscape;
+  $("dialog-art").style.setProperty("--screenshot", `url("${backdrop}")`);
 
   const dialogIcon = $("dialog-icon");
   if (project.icon) {
