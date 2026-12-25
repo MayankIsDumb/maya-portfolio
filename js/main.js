@@ -278,7 +278,11 @@ function openProject(index) {
   });
   $("dialog-note").textContent = "opens in new tab";
 
+  const card = workList.children[index].getBoundingClientRect();
+  dialog.style.setProperty("--from-x", (card.left + card.width / 2 - innerWidth / 2) * 0.18 + "px");
+  dialog.style.setProperty("--from-y", (card.top + card.height / 2 - innerHeight / 2) * 0.18 + "px");
   dialog.showModal();
+  dialog.scrollTop = 0;
   sfx.open();
 }
 
@@ -372,6 +376,62 @@ $("dialog-icon").addEventListener("error", () => {
 
 // Start the short clip once, leaving replay and audio to the visitor.
 const launch = $("launch");
+const player = launch.parentElement;
+const controls = player.querySelector(".controls");
+const playButton = $("play");
+const volume = $("volume");
+const seek = $("seek");
+const expand = $("expand");
+
+function updatePlayer() {
+  const action = launch.ended ? "Replay" : launch.paused ? "Play" : "Pause";
+  playButton.dataset.action = action.toLowerCase();
+  playButton.setAttribute("aria-label", action);
+  volume.dataset.muted = String(launch.muted);
+  volume.setAttribute("aria-label", launch.muted ? "Unmute" : "Mute");
+  if (Number.isFinite(launch.duration) && launch.duration > 0) {
+    seek.disabled = false;
+    seek.max = launch.duration;
+    seek.value = launch.currentTime;
+    seek.style.setProperty("--progress", `${(100 * launch.currentTime) / launch.duration}%`);
+    seek.setAttribute(
+      "aria-valuetext",
+      `${launch.currentTime.toFixed(1)} of ${launch.duration.toFixed(1)} seconds`,
+    );
+  }
+  $("elapsed").textContent = "0:" + String(Math.floor(launch.currentTime)).padStart(2, "0");
+}
+function togglePlayback() {
+  if (launch.paused) launch.play().catch(updatePlayer);
+  else launch.pause();
+}
+for (const event of ["play", "pause", "ended", "timeupdate", "volumechange", "loadedmetadata"]) {
+  launch.addEventListener(event, updatePlayer);
+}
+playButton.addEventListener("click", togglePlayback);
+launch.addEventListener("click", togglePlayback);
+volume.addEventListener("click", () => {
+  launch.muted = !launch.muted;
+});
+seek.addEventListener("input", () => {
+  launch.currentTime = Number(seek.value);
+});
+if (document.fullscreenEnabled) {
+  expand.addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else player.requestFullscreen().catch(() => launch.webkitEnterFullscreen?.());
+  });
+  document.addEventListener("fullscreenchange", () => {
+    expand.setAttribute("aria-label", document.fullscreenElement ? "Exit full screen" : "Full screen");
+  });
+} else if (launch.webkitEnterFullscreen) {
+  expand.addEventListener("click", () => launch.webkitEnterFullscreen());
+} else {
+  expand.hidden = true;
+}
+updatePlayer();
+launch.controls = false;
+controls.hidden = false;
 if ("IntersectionObserver" in window) {
   const observer = new IntersectionObserver(
     ([entry]) => {
@@ -379,7 +439,7 @@ if ("IntersectionObserver" in window) {
       observer.disconnect();
       if (launch.paused && !launch.played.length) {
         launch.play().catch(() => {
-          // Native controls remain available if autoplay is blocked.
+          // Player controls remain available if autoplay is blocked.
         });
       }
     },

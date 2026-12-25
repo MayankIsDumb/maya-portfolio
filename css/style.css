@@ -670,3 +670,223 @@ body:has(dialog[open]) {
     padding: 8px 6px;
   }
 }
+
+/* Star field sits between the landscape and the foreground. */
+.hero::before {
+  z-index: -3;
+}
+.sky {
+  position: absolute;
+  inset: 0 0 57% 40%;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sky i {
+  position: absolute;
+  top: 15%;
+  left: 6%;
+  width: 3px;
+  height: 3px;
+  background: #dcfaff;
+  box-shadow:
+    0 0 7px #a4eaff,
+    8vw 6vh #9fc7ff,
+    18vw -1vh #fff,
+    25vw 7vh #fff,
+    38vw 0 #a6eaff,
+    50vw 12vh #dbeeff;
+  animation: twinkle 3.1s ease-in-out infinite alternate;
+}
+.sky i:nth-child(2) {
+  top: 48%;
+  left: 2%;
+  animation-delay: -2s;
+  animation-duration: 2.3s;
+}
+.sky i:nth-child(3) {
+  top: 70%;
+  left: 11%;
+  animation-delay: -1s;
+  animation-duration: 1.8s;
+}
+.sky::before,
+.sky::after {
+  content: "";
+  position: absolute;
+  top: 3%;
+  left: 48%;
+  width: 110px;
+  height: 2px;
+  background: linear-gradient(90deg, #fff 4%, #99eeff80 13%, transparent);
+  animation: shoot 7s linear infinite;
+}
+.sky::after {
+  left: 88%;
+  animation-delay: -3s;
+  animation-duration: 11s;
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes shoot {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-28deg);
+  }
+  3% {
+    opacity: 1;
+  }
+  14%,
+  100% {
+    opacity: 0;
+    transform: translate(-210px, 112px) rotate(-28deg);
+  }
+}
+@media (max-width: 660px) {
+  .sky {
+    inset: auto 0 165px;
+    height: 135px;
+  }
+}
+
+/* Open from the selected card, then settle at full resolution. */
+.dialog[open] {
+  animation: focus-mod 0.29s cubic-bezier(0.18, 0.84, 0.3, 1);
+}
+.dialog[open]::backdrop {
+  animation: shade 0.25s ease-out;
+}
+@keyframes focus-mod {
+  from {
+    opacity: 0;
+    transform: translate(var(--from-x), var(--from-y)) scale(0.8);
+    filter: blur(10px);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.015);
+    filter: blur(1px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes shade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Video controls */
+.about__figure {
+  position: relative;
+}
+.about__figure video {
+  cursor: pointer;
+}
+.about__figure:fullscreen {
+  display: grid;
+  place-items: center;
+  background: #000;
+}
+.about__figure:fullscreen video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border: 0;
+}
+.controls:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  inset: auto 0 0;
+  padding: 30px 12px 14px;
+  background: linear-gradient(transparent, #040920ef);
+  border-radius: 0 0 12px 12px;
+}
+.controls button {
+  width: 40px;
+  height: 40px;
+  padding: 9px;
+  flex-shrink: 0;
+  color: white;
+  border-radius: 5px;
+}
+.controls svg {
+  display: block;
+  width: 100%;
+  fill: currentColor;
+}
+.controls button:hover {
+  color: var(--mint);
+  background: #121e37;
+}
+#play {
+  background: var(--mint);
+  color: #071c20;
+  box-shadow:
+    inset 0 2px #b5ffe5,
+    0 4px #138476;
+  margin-right: 6px;
+}
+#play:hover {
+  background: #9cffda;
+}
+#play:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px #138476;
+}
+#play:not([data-action="play"]) .play,
+#play:not([data-action="pause"]) .pause,
+#play:not([data-action="replay"]) .replay,
+#volume[data-muted="true"] .on,
+#volume[data-muted="false"] .off {
+  display: none;
+}
+#elapsed {
+  font: 13px monospace;
+  color: white;
+}
+#seek {
+  flex: 1;
+  min-width: 28px;
+  height: 36px;
+  appearance: none;
+  padding: 0;
+  cursor: pointer;
+  margin: 0 6px;
+  background: linear-gradient(to right, var(--mint) var(--progress, 0%), #ffffff55 var(--progress, 0%)) left
+    center/100% 5px no-repeat;
+}
+#seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 14px;
+  background: #fff;
+  box-shadow: 0 2px #8995af;
+}
+#seek::-moz-range-thumb {
+  width: 10px;
+  height: 14px;
+  background: white;
+  border-radius: 0;
+  border: 0;
+}
+@media (max-width: 480px) {
+  .controls:not([hidden]) {
+    padding: 20px 8px 10px;
+    gap: 2px;
+  }
+}
