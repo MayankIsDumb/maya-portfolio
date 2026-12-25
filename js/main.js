@@ -370,6 +370,24 @@ $("dialog-icon").addEventListener("error", () => {
   $("dialog-icon").hidden = true;
 });
 
+// Start the short clip once, leaving replay and audio to the visitor.
+const launch = $("launch");
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (entry.intersectionRatio < 0.5) return;
+      observer.disconnect();
+      if (launch.paused && !launch.played.length) {
+        launch.play().catch(() => {
+          // Native controls remain available if autoplay is blocked.
+        });
+      }
+    },
+    { threshold: 0.5 },
+  );
+  observer.observe(launch);
+}
+
 const aboutBody = $("about-body");
 const aboutText = document.createElement("div");
 aboutText.className = "about__text";
