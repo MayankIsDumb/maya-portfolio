@@ -484,7 +484,7 @@ CONTENT.about.paragraphs.forEach((text) => {
 const skills=document.createElement('div');
 skills.className='skills';
 inventory(skills);
-aboutBody.append(aboutText, skills);
+aboutBody.append(aboutText, skills, $("achievement-log"));
 
 const contactLinks = $("contact-links");
 Object.values(CONTENT.links).forEach((link) => {
@@ -506,11 +506,3 @@ function wakeControls(){
 }
 for(const type of ['play','pause','ended','seeked'])launch.addEventListener(type,wakeControls);
 for(const type of ['pointermove','pointerdown','focusin','keydown'])player.addEventListener(type,wakeControls);
-
-const chart=$('chart');
-function chartUnavailable(){
- chart.hidden=true;
- $('activity-caption').textContent='The public chart is unavailable. View activity on GitHub ↗';
-}
-chart.addEventListener('error',chartUnavailable);
-if(chart.complete&&!chart.naturalWidth)chartUnavailable();

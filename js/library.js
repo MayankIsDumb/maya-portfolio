@@ -292,6 +292,7 @@ export function routes(open) {
     if (!dialog.open) open(i, null, false);
   }
   dialog.addEventListener("close", () => {
+    if (dialog.open) return; // Ignore a queued close after a rapid history reopen.
     const url = new URL(location.href);
     if (!url.searchParams.has("mod")) return;
     if (history.state?.mod) history.back();

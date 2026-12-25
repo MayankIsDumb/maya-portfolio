@@ -40,6 +40,8 @@ try {
       reducedMotion: w < 400 ? "reduce" : "no-preference",
     });
     const page = await ctx.newPage();
+    const requests = [];
+    page.on("request", (request) => requests.push(request.url()));
     page.on("pageerror", (err) => errors.push(err.message));
     if (!live) await page.route(/^https:\/\//, (r) => r.abort());
     try {
@@ -62,17 +64,23 @@ try {
         ),
         w + " viewport fit",
       );
+      check(
+        (await page.locator("#activity, #chart, #activity-caption").count()) ===
+          0 &&
+          (await page.locator("#contact .eyebrow").textContent()).includes(
+            "03 / Contact",
+          ) &&
+          (await page
+            .locator('#contact-links a[href="https://github.com/MayankIsDumb"]')
+            .count()) === 1,
+        w +
+          " no GitHub activity section; numbered contact and GitHub link preserved",
+      );
       if (live) {
         await page.waitForFunction(
           () => document.querySelector("#studio-list").children.length > 0,
           null,
           { timeout: 30000 },
-        );
-        await page.locator("#activity").scrollIntoViewIfNeeded();
-        await page.waitForFunction(
-          () => document.getElementById("chart").naturalWidth > 0,
-          null,
-          { timeout: 15000 },
         );
         await page.waitForTimeout(3000);
         console.log(
@@ -320,6 +328,54 @@ try {
       );
       await page.locator("#dialog-close").click();
       await page.waitForURL((u) => !u.searchParams.has("mod"));
+      check(
+        !requests.some((url) => url.includes("/assets/activity.svg")),
+        w + " no GitHub activity chart requests",
+      );
+      await page.locator("#work").scrollIntoViewIfNeeded();
+      await page
+        .getByRole("heading", { name: "Mod library" })
+        .scrollIntoViewIfNeeded();
+      await page.waitForFunction(
+        () => document.querySelectorAll("#achievement-entries li").length >= 1,
+      );
+      await page.locator("#achievement-log summary").click();
+      check(
+        await page.locator("#achievement-log").evaluate((e) => e.open),
+        w + " real achievement log opens",
+      );
+      const entries = await page
+        .locator("#achievement-entries li")
+        .allTextContents();
+      check(
+        entries.length === new Set(entries).size &&
+          entries.some((s) => s.includes("Library explorer")),
+        w + " genuine distinct achievement records",
+      );
+      check(
+        await page
+          .locator("#achievement-log")
+          .evaluate((e) => e.scrollWidth <= e.clientWidth),
+        w + " achievement log viewport fit",
+      );
+      if (w === 1360 || w === 390) {
+        await page.locator("#avatar").scrollIntoViewIfNeeded();
+        await page.locator("#avatar").click();
+        await page.waitForFunction(
+          () =>
+            document.querySelector("#toast").classList.contains("visible") &&
+            document.querySelector("#toast-title").textContent ===
+              "Secret handshake!",
+        );
+        await page.screenshot({
+          path:
+            out + "/achievement-toast-" + w + (live ? "-live" : "") + ".png",
+        });
+        await page.locator("#achievement-log summary").scrollIntoViewIfNeeded();
+        await page.screenshot({
+          path: out + "/achievement-log-" + w + (live ? "-live" : "") + ".png",
+        });
+      }
     } finally {
       await ctx.close();
     }

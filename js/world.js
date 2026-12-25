@@ -109,13 +109,41 @@ hero.addEventListener("pointerleave", () => {
 window.addEventListener("scroll", queue, { passive: true });
 
 const toast = document.getElementById("toast");
-let timeout;
+const captionEl = document.getElementById("toast-caption");
+const titleEl = document.getElementById("toast-title");
+const countEl = document.getElementById("achievement-count");
+const emptyEl = document.getElementById("achievement-empty");
+const entriesEl = document.getElementById("achievement-entries");
+const unlocked = new Set();
+let timeout, animation;
 export function notify(text, caption = "Achievement unlocked") {
-  toast.replaceChildren();
-  const title = document.createElement("strong");
-  title.textContent = caption;
-  toast.append(title, text);
+  if (!unlocked.has(text)) {
+    unlocked.add(text);
+    const entry = document.createElement("li");
+    const badge = document.createElement("span");
+    badge.className = "achievement-check";
+    badge.setAttribute("aria-hidden", "true");
+    badge.textContent = "✓";
+    const label = document.createElement("span");
+    label.textContent = text;
+    entry.append(badge, label);
+    entriesEl.append(entry);
+    emptyEl.hidden = true;
+    countEl.textContent = unlocked.size + " unlocked";
+  }
+  captionEl.textContent = caption;
+  titleEl.textContent = text;
   toast.classList.add("visible");
+  animation?.cancel();
+  if (!reduced.matches) {
+    animation = toast
+      .querySelector(".achievement-shine")
+      .animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], {
+        duration: 2800,
+        easing: "linear",
+        fill: "forwards",
+      });
+  }
   clearTimeout(timeout);
   timeout = setTimeout(() => toast.classList.remove("visible"), 2800);
 }
@@ -138,7 +166,6 @@ const visits = new IntersectionObserver(
 for (const [id, label] of Object.entries({
   work: "Library explorer",
   about: "Behind the scenes",
-  activity: "Commit detective",
   contact: "Let’s build something",
 })) {
   const heading = document.querySelector("#" + id + " h2");

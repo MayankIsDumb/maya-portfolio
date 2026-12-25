@@ -271,30 +271,30 @@
               </button>
             </div>
           </figure>
+          <details class="achievement-log" id="achievement-log">
+            <summary>
+              <span class="achievement-log-label"
+                >Achievement log <small>This visit</small></span
+              >
+              <span id="achievement-count" class="achievement-count"
+                >0 unlocked</span
+              >
+            </summary>
+            <div class="achievement-log-body">
+              <p id="achievement-empty">
+                Explore the world to unlock achievements.
+              </p>
+              <ul
+                id="achievement-entries"
+                aria-label="Unlocked achievements"
+              ></ul>
+            </div>
+          </details>
         </div>
       </section>
 
-      <section id="activity" class="section">
-        <p class="eyebrow">03 / GitHub</p>
-        <h2>Commit activity</h2>
-        <a
-          href="https://github.com/MayankIsDumb"
-          target="_blank"
-          rel="noopener"
-        >
-          <img
-            id="chart"
-            src="https://raw.githubusercontent.com/MayankIsDumb/MayankIsDumb/main/assets/activity.svg"
-            alt="Commit totals by week, from Maya’s publicly shared GitHub profile chart"
-            width="960"
-            height="216"
-            loading="lazy"
-          />
-          <span id="activity-caption">View my GitHub profile ↗</span>
-        </a>
-      </section>
       <section id="contact" class="section" aria-labelledby="contact-heading">
-        <p class="eyebrow">04 / Contact</p>
+        <p class="eyebrow">03 / Contact</p>
         <h2 id="contact-heading">Have a mod in mind?</h2>
         <a class="contact__mail" href="mailto:negi61122@gmail.com"
           >negi61122@gmail.com ↗</a
@@ -367,7 +367,21 @@
       </div>
     </dialog>
 
-    <aside id="toast" role="status" aria-live="polite"></aside>
+    <aside id="toast" role="status" aria-live="polite" aria-atomic="true">
+      <span class="achievement-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            fill="currentColor"
+            d="M6 4h12v3h3v5h-2v3h-4v3h-2v2h5v2H6v-2h5v-2H9v-3H5v-3H3V7h3V4Zm0 5H5v3h2V9Zm12 0v3h1V9h-1Z"
+          />
+        </svg>
+      </span>
+      <div class="achievement-text">
+        <span id="toast-caption">Achievement unlocked</span>
+        <strong id="toast-title"></strong>
+      </div>
+      <span class="achievement-shine" aria-hidden="true"></span>
+    </aside>
     <p class="visually-hidden" id="stats-live" aria-live="polite"></p>
 
     <script type="application/ld+json">
